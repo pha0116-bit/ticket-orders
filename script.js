@@ -353,9 +353,7 @@
     row.querySelector(".remove-row-btn").addEventListener("click", () => {
       const allRows = rows.querySelectorAll(".order-row");
       if (allRows.length > 1) {
-        row.remove();
-        refreshDuplicateOptions();
-        updateOrderTotal();
+        removeRowWithUndo(row);
       }
     });
 
@@ -364,6 +362,77 @@
     updateOrderTotal();
     return row;
   }
+
+  // Removing a row can be undone: an "Undo" toast appears, and Ctrl/Cmd+Z
+  // restores it too. The row element is kept (with its listeners and values)
+  // so putting it back restores exactly what the customer had picked.
+  const undoStack = [];
+  let undoToastTimer = null;
+
+  function removeRowWithUndo(row) {
+    const rows = document.getElementById("order-rows");
+    undoStack.push({ row, next: row.nextElementSibling });
+    row.remove();
+    refreshDuplicateOptions();
+    updateOrderTotal();
+    showUndoToast();
+  }
+
+  function undoRemoveRow() {
+    const entry = undoStack.pop();
+    if (!entry) return false;
+    const rows = document.getElementById("order-rows");
+    if (entry.next && entry.next.parentNode === rows) {
+      rows.insertBefore(entry.row, entry.next);
+    } else {
+      rows.appendChild(entry.row);
+    }
+    // Another row may have taken this event while it was gone — if so, the
+    // restored row keeps its choice and the duplicate check greys it out elsewhere.
+    refreshDuplicateOptions();
+    updateOrderTotal();
+    flashRow(entry.row);
+    if (undoStack.length === 0) hideUndoToast();
+    else showUndoToast();
+    return true;
+  }
+
+  function getUndoToast() {
+    let toast = document.getElementById("undo-toast");
+    if (toast) return toast;
+    toast = document.createElement("div");
+    toast.id = "undo-toast";
+    toast.className = "undo-toast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    toast.innerHTML = `<span>Event removed</span><button type="button" class="undo-btn">Undo</button>`;
+    toast.querySelector(".undo-btn").addEventListener("click", undoRemoveRow);
+    document.body.appendChild(toast);
+    return toast;
+  }
+
+  function showUndoToast() {
+    const toast = getUndoToast();
+    toast.querySelector("span").textContent =
+      undoStack.length > 1 ? `${undoStack.length} events removed` : "Event removed";
+    toast.classList.add("show");
+    clearTimeout(undoToastTimer);
+    undoToastTimer = setTimeout(hideUndoToast, 8000);
+  }
+
+  function hideUndoToast() {
+    const toast = document.getElementById("undo-toast");
+    if (toast) toast.classList.remove("show");
+    clearTimeout(undoToastTimer);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== "z") return;
+    // Inside a text box, leave Ctrl+Z to the browser's own text undo.
+    const t = e.target;
+    if (t && (t.isContentEditable || (t.tagName === "INPUT" && !["button", "submit", "checkbox", "radio"].includes(t.type)) || t.tagName === "TEXTAREA")) return;
+    if (undoRemoveRow()) e.preventDefault();
+  });
 
   // Grey out events already chosen in another row, so the same ticket can't be
   // ordered as two separate lines. "Other" stays selectable everywhere.
