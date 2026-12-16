@@ -114,6 +114,17 @@ window.EVENTS = [
     soldOut: false
   },
   {
+    id: "scarlett-vip-booth",
+    name: "Scarlett VIP booth (enquiry)",
+    date: "Saturday nights",
+    price: "DM for price",
+    description: "Pick your Saturday and set Qty to your group size. I'll come back with booth options and pricing.",
+    category: "WEEKLY EVENTS",
+    requireDate: true,
+    dateFieldLabel: "Which Saturday?",
+    soldOut: false
+  },
+  {
     id: "nowadays-nye-2026",
     name: "Nowadays NYE",
     date: "Thu, Dec 31, 2026",
