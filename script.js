@@ -26,7 +26,22 @@
     }
   }
 
-  const liveEvents = sortByDate(EVENTS.filter(isStillUpcoming));
+  const liveEvents = sortByDate(EVENTS.map(applyPriceChange).filter(isStillUpcoming));
+
+  // Early-bird style prices: once the priceUntil day has passed, swap in the
+  // "after" price, unit price and badge so the page never shows an expired deal.
+  function applyPriceChange(ev) {
+    if (!ev.priceUntil) return ev;
+    const parts = String(ev.priceUntil).split("-").map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return ev;
+    const endOfDay = new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59);
+    if (endOfDay >= new Date()) return ev;
+    return Object.assign({}, ev, {
+      price: ev.priceAfter || "DM for price",
+      unitPrice: typeof ev.unitPriceAfter === "number" ? ev.unitPriceAfter : null,
+      highlight: ev.highlightAfter || ""
+    });
+  }
   const availableEvents = liveEvents.filter((e) => !e.soldOut && !e.excludeFromForm);
 
   // An event stays listed until the end of its final day, so a festival doesn't
@@ -133,7 +148,7 @@
               ? '<span class="sold-out-tag">Sold Out</span>'
               : priceIsLink
                 ? `<a class="event-price-link" href="${escapeHtml(ev.link)}" target="_blank" rel="noopener">${escapeHtml(ev.linkText || "Buy Tickets")}</a>`
-                : `<span class="event-price">${escapeHtml(ev.price)}</span>`}
+                : formatPrice(ev.price)}
           </div>
         `;
 
@@ -157,6 +172,15 @@
 
       list.appendChild(group);
     });
+  }
+
+  // "$190 GA · DM for VIP" — show the headline price big and the rest as a
+  // smaller second line, so the price column stays narrow on phones.
+  function formatPrice(price) {
+    const [main, ...rest] = String(price || "").split(" · ");
+    return `<span class="event-price">${escapeHtml(main)}${
+      rest.length ? `<span class="event-price-note">${escapeHtml(rest.join(" · "))}</span>` : ""
+    }</span>`;
   }
 
   // Clicking an event card should leave the customer with that event already

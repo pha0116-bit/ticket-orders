@@ -823,3 +823,14 @@ footer p {
 @media (prefers-reduced-motion: reduce) {
   .undo-toast { transition: none; }
 }
+
+/* Secondary price line, e.g. "DM for VIP" under "$190 GA" */
+.event-price { text-align: right; }
+.event-price-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-shadow: none;
+}

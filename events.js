@@ -16,6 +16,9 @@
 // unitPrice: numeric price per ticket, used to calculate the "Estimated total" on the order form. Leave unset (or use null) if the price isn't a fixed number — it'll be marked "priced separately" instead of added to the total.
 // requireEmail: set to true to force customers to enter a valid email (not just a phone number) in the contact field when this event is selected.
 // highlight: optional short badge text shown prominently on the card (e.g. "HAO PHAM'S GUESTLIST — AT DOOR").
+// priceUntil: optional "YYYY-MM-DD" for early-bird prices. After this day the card switches to
+//             priceAfter (default "DM for price"), unitPriceAfter (default: no fixed price),
+//             and highlightAfter (default: no badge).
 
 window.EVENTS = [
   {
@@ -115,8 +118,9 @@ window.EVENTS = [
     name: "Nowadays NYE",
     date: "Thu, Dec 31, 2026",
     startDate: "2026-12-31",
-    price: "$100 GA. DM for VIP",
-    description: "Riviera Beach Club, Elwood.",
+    price: "$100 GA · DM for VIP",
+    unitPrice: 100,
+    description: "Riviera Beach Club, Elwood. Buying online? DM me for a $10-off code.",
     category: "UPCOMING EVENTS",
     soldOut: false
   },
@@ -125,19 +129,43 @@ window.EVENTS = [
     name: "HTID Klassics",
     date: "Mon, Jan 25, 2027",
     startDate: "2027-01-25",
-    price: "On request",
-    description: "Melbourne. Message me for pricing.",
+    price: "$160 GA · DM for VIP",
+    unitPrice: 160,
+    highlight: "Approval needed before payment",
+    description: "Melbourne. You'll need to agree to the event's conditions before I can confirm your ticket.",
+    category: "UPCOMING EVENTS",
+    soldOut: false
+  },
+  {
+    id: "dreamstate-syd-2027",
+    name: "Dreamstate Australia (Sydney)",
+    date: "Sat, Feb 6, 2027",
+    startDate: "2027-02-06",
+    price: "$180 GA · DM for VIP",
+    unitPrice: 180,
+    description: "Sydney.",
     category: "UPCOMING EVENTS",
     soldOut: false
   },
   {
     id: "dreamstate-2027",
-    name: "Dreamstate Australia",
+    name: "Dreamstate Australia (Melbourne)",
     date: "Sun, Feb 7, 2027 · 2:00 PM",
     startDate: "2027-02-07",
-    price: "$180",
+    price: "$180 GA · DM for VIP",
     unitPrice: 180,
     description: "Melbourne.",
+    category: "UPCOMING EVENTS",
+    soldOut: false
+  },
+  {
+    id: "asteria-2027",
+    name: "Asteria: Cyber Constellation",
+    date: "Sat, Mar 20, 2027",
+    startDate: "2027-03-20",
+    price: "$175 GA · DM for VIP",
+    unitPrice: 175,
+    description: "Melbourne. Buying online? DM me for a $5-off code.",
     category: "UPCOMING EVENTS",
     soldOut: false
   },
@@ -146,9 +174,23 @@ window.EVENTS = [
     name: "Ultra Australia",
     date: "Sat, Apr 17, 2027",
     startDate: "2027-04-17",
-    price: "$180",
-    unitPrice: 180,
-    description: "Flemington Racecourse, Melbourne.",
+    price: "$190 GA · DM for VIP",
+    unitPrice: 190,
+    description: "Flemington Racecourse, Melbourne. Buying online? DM me for a $5-off code.",
+    category: "UPCOMING EVENTS",
+    soldOut: false
+  },
+  {
+    id: "ultra-beach-2027",
+    name: "Ultra Beach",
+    date: "Sun, Apr 18, 2027",
+    startDate: "2027-04-18",
+    price: "$170 GA · DM for VIP",
+    unitPrice: 170,
+    highlight: "GA early bird ends 31 Dec",
+    priceUntil: "2026-12-31",
+    priceAfter: "DM for price",
+    description: "Gold Coast. Buying online? DM me for a $5-off code.",
     category: "UPCOMING EVENTS",
     soldOut: false
   }
